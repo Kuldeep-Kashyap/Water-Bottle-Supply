@@ -18,7 +18,8 @@ def create_user(db: Session, user_in: UserCreate) -> User:
     db_user = User(
         name=user_in.name,
         phone_number=user_in.phone_number,
-        hashed_password=hashed_password
+        hashed_password=hashed_password,
+        role=user_in.role # <-- Save the role
     )
     db.add(db_user)
     db.commit()
