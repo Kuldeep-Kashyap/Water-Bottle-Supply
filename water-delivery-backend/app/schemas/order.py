@@ -2,8 +2,10 @@ from pydantic import BaseModel, Field
 from datetime import datetime
 
 class OrderCreate(BaseModel):
-    cans_count: int = Field(..., gt=0, description="Must order at least 1 can")
+    cans_count: int = Field(..., gt=0)
     delivery_address: str
+    latitude: float = Field(..., description="GPS Latitude")
+    longitude: float = Field(..., description="GPS Longitude")
 
 class OrderResponse(BaseModel):
     id: int
