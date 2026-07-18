@@ -1,12 +1,8 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from app.core.config import settings
 
-# Using SQLite for instant local development inside Docker
-SQLALCHEMY_DATABASE_URL = "sqlite:////app/water_delivery.db"
-
-# connect_args is only needed for SQLite to prevent threading errors in FastAPI
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+# We no longer need connect_args={"check_same_thread": False} because Postgres handles this naturally
+engine = create_engine(settings.DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from geoalchemy2 import Geometry # <-- New import
 from app.db.base import Base
 
 class Order(Base):
@@ -8,10 +9,14 @@ class Order(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    cans_count = Column(Integer, nullable=False) # Number of 20L cans
+    water_plant_id = Column(Integer, ForeignKey("water_plants.id"), nullable=False)
+    cans_count = Column(Integer, nullable=False)
     delivery_address = Column(String, nullable=False)
-    status = Column(String, default="pending") # e.g., pending, out_for_delivery, delivered
+    
+    # NEW: Store the exact GPS coordinates. SRID 4326 is the standard GPS coordinate system.
+    location = Column(Geometry(geometry_type='POINT', srid=4326)) 
+    
+    status = Column(String, default="pending")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    # This creates a virtual link to the User table
     user = relationship("User")
