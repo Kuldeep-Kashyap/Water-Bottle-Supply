@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  db:
+    # We must use PostGIS, not standard Postgres, because of your spatial queries
+    image: postgis/postgis:15-3.3-alpine
+    container_name: water_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: water_delivery
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: water_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      # Notice the host is now 'db' (the name of the service above), not localhost!
+      DATABASE_URL: postgresql://postgres:supersecretpassword@db:5432/water_delivery
+      SECRET_KEY: your_super_secret_key
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
